@@ -33,6 +33,8 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
   const [error, setError] = useState<string | null>(null);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [dragActive, setDragActive] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [formData, setFormData] = useState({
@@ -49,11 +51,124 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
     Trim: "",
     Condition: "Excellent",
     WebAdDescription: "",
+    Equipments: "",
   });
+
+  // VIN Validation: 17 characters for 1981+, 8-13 characters for pre-1981
+  const validateVIN = (vin: string, year?: string): string | null => {
+    if (!vin) return "VIN is required";
+    
+    const yearNum = year ? parseInt(year, 10) : null;
+    const isPreModern = yearNum && yearNum < 1981;
+    
+    if (isPreModern) {
+      // Pre-1981 vehicles: 8-13 characters
+      if (vin.length < 8 || vin.length > 13) {
+        return "VIN for pre-1981 vehicles must be 8-13 characters";
+      }
+      // Less strict validation for older VINs
+      const oldVinRegex = /^[A-Za-z0-9]{8,13}$/;
+      if (!oldVinRegex.test(vin)) return "VIN contains invalid characters";
+    } else {
+      // 1981+ vehicles: exactly 17 characters
+      if (vin.length !== 17) {
+        return "VIN must be exactly 17 characters (or 8-13 for pre-1981)";
+      }
+      const vinRegex = /^[A-HJ-NPR-Z0-9]{17}$/i;
+      if (!vinRegex.test(vin)) return "VIN contains invalid characters (I, O, Q not allowed)";
+    }
+    return null;
+  };
+
+  // Year Validation
+  const validateYear = (year: string): string | null => {
+    if (!year) return "Year is required";
+    const yearNum = parseInt(year, 10);
+    const currentYear = new Date().getFullYear();
+    if (isNaN(yearNum)) return "Year must be a number";
+    if (yearNum < 1900 || yearNum > currentYear + 1) return `Year must be between 1900 and ${currentYear + 1}`;
+    return null;
+  };
+
+  // Price Validation
+  const validatePrice = (price: string): string | null => {
+    if (!price) return "Price is required";
+    const priceNum = parseFloat(price);
+    if (isNaN(priceNum)) return "Price must be a number";
+    if (priceNum <= 0) return "Price must be greater than 0";
+    if (priceNum > 10000000) return "Price seems too high";
+    return null;
+  };
+
+  // Mileage Validation
+  const validateMileage = (mileage: string): string | null => {
+    if (!mileage) return "Mileage is required";
+    const mileageNum = parseFloat(mileage);
+    if (isNaN(mileageNum)) return "Mileage must be a number";
+    if (mileageNum < 0) return "Mileage cannot be negative";
+    if (mileageNum > 1000000) return "Mileage seems too high";
+    return null;
+  };
+
+  // Validate all fields
+  const validateField = (name: string, value: string): string | null => {
+    switch (name) {
+      case "VIN": return validateVIN(value, formData.Year);
+      case "Make": return !value.trim() ? "Make is required" : null;
+      case "Model": return !value.trim() ? "Model is required" : null;
+      case "Year": return validateYear(value);
+      case "Price": return validatePrice(value);
+      case "Mileage": return validateMileage(value);
+      case "WebAdDescription": return !value.trim() ? "Description is required" : (value.length < 20 ? "Description must be at least 20 characters" : null);
+      case "Equipments": return !value.trim() ? "Features & Equipment is required" : null;
+      default: return null;
+    }
+  };
+
+  const validateAllFields = (): boolean => {
+    const errors: Record<string, string> = {};
+    const requiredFields = ["VIN", "Make", "Model", "Year", "Price", "Mileage", "WebAdDescription", "Equipments"];
+    
+    requiredFields.forEach((field) => {
+      const error = validateField(field, formData[field as keyof typeof formData]);
+      if (error) errors[field] = error;
+    });
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    
+    // Validate on change if field was already touched
+    if (touched[name]) {
+      const error = validateField(name, value);
+      setFieldErrors((prev) => ({
+        ...prev,
+        [name]: error || "",
+      }));
+    }
+    
+    // Re-validate VIN when year changes (VIN length requirements depend on year)
+    if (name === "Year" && touched["VIN"] && formData.VIN) {
+      const vinError = validateVIN(formData.VIN, value);
+      setFieldErrors((prev) => ({
+        ...prev,
+        VIN: vinError || "",
+      }));
+    }
+  };
+
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setTouched((prev) => ({ ...prev, [name]: true }));
+    const error = validateField(name, value);
+    setFieldErrors((prev) => ({
+      ...prev,
+      [name]: error || "",
+    }));
   };
 
   const handleDrag = (e: React.DragEvent) => {
@@ -124,6 +239,12 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Validate all fields
+    if (!validateAllFields()) {
+      setError("Please fix the errors below");
+      return;
+    }
+
     if (uploadedImages.length === 0) {
       setError("Please upload at least one image");
       return;
@@ -142,6 +263,7 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
 
       const payload = {
         ...formData,
+        VIN: formData.VIN.toUpperCase(), // Always store VIN in uppercase
         Year: formData.Year ? parseInt(formData.Year, 10) : null,
         Price: priceValue,
         Mileage: formData.Mileage ? parseInt(formData.Mileage, 10) : null,
@@ -168,7 +290,7 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
         VIN: "", Make: "", Model: "", Year: "", Price: "", Mileage: "",
         "Exterior Color": "", "Interior Color": "", Transmission: "Automatic",
         "Fuel Type": "Gasoline", Trim: "", Condition: "Excellent",
-        WebAdDescription: "",
+        WebAdDescription: "", Equipments: "",
       });
       setUploadedImages([]);
       onSuccess(data as Vehicle);
@@ -185,10 +307,12 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
       VIN: "", Make: "", Model: "", Year: "", Price: "", Mileage: "",
       "Exterior Color": "", "Interior Color": "", Transmission: "Automatic",
       "Fuel Type": "Gasoline", Trim: "", Condition: "Excellent",
-      WebAdDescription: "",
+      WebAdDescription: "", Equipments: "",
     });
     setUploadedImages([]);
     setError(null);
+    setFieldErrors({});
+    setTouched({});
     onClose();
   };
 
@@ -332,10 +456,29 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
                 name="VIN"
                 value={formData.VIN}
                 onChange={handleChange}
-                required
+                onBlur={handleBlur}
+                maxLength={17}
                 placeholder="e.g., 1HGCM82633A123456"
-                className="w-full border border-neutral-200 rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] focus:outline-none transition-all"
+                className={`w-full border rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:ring-1 focus:outline-none transition-all uppercase ${
+                  fieldErrors.VIN 
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500" 
+                    : "border-neutral-200 focus:border-[#0a0a0a] focus:ring-[#0a0a0a]"
+                }`}
               />
+              {fieldErrors.VIN && (
+                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {fieldErrors.VIN}
+                </p>
+              )}
+              <p className="text-neutral-400 text-xs mt-1">
+                {formData.VIN.length} characters 
+                {formData.Year && parseInt(formData.Year, 10) < 1981 
+                  ? " (8-13 required for pre-1981)" 
+                  : " (17 required for 1981+)"}
+              </p>
             </div>
 
             {/* Make */}
@@ -348,10 +491,22 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
                 name="Make"
                 value={formData.Make}
                 onChange={handleChange}
-                required
+                onBlur={handleBlur}
                 placeholder="e.g., Honda"
-                className="w-full border border-neutral-200 rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] focus:outline-none transition-all"
+                className={`w-full border rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:ring-1 focus:outline-none transition-all ${
+                  fieldErrors.Make 
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500" 
+                    : "border-neutral-200 focus:border-[#0a0a0a] focus:ring-[#0a0a0a]"
+                }`}
               />
+              {fieldErrors.Make && (
+                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {fieldErrors.Make}
+                </p>
+              )}
             </div>
 
             {/* Model */}
@@ -364,49 +519,110 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
                 name="Model"
                 value={formData.Model}
                 onChange={handleChange}
-                required
+                onBlur={handleBlur}
                 placeholder="e.g., Civic"
-                className="w-full border border-neutral-200 rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] focus:outline-none transition-all"
+                className={`w-full border rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:ring-1 focus:outline-none transition-all ${
+                  fieldErrors.Model 
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500" 
+                    : "border-neutral-200 focus:border-[#0a0a0a] focus:ring-[#0a0a0a]"
+                }`}
               />
+              {fieldErrors.Model && (
+                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {fieldErrors.Model}
+                </p>
+              )}
             </div>
 
             {/* Year */}
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">Year</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">
+                Year <span className="text-red-500">*</span>
+              </label>
               <input
                 type="number"
                 name="Year"
                 value={formData.Year}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="e.g., 2024"
-                className="w-full border border-neutral-200 rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] focus:outline-none transition-all"
+                min="1900"
+                max={new Date().getFullYear() + 1}
+                className={`w-full border rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:ring-1 focus:outline-none transition-all ${
+                  fieldErrors.Year 
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500" 
+                    : "border-neutral-200 focus:border-[#0a0a0a] focus:ring-[#0a0a0a]"
+                }`}
               />
+              {fieldErrors.Year && (
+                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {fieldErrors.Year}
+                </p>
+              )}
             </div>
 
             {/* Price */}
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">Price ($)</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">
+                Price ($) <span className="text-red-500">*</span>
+              </label>
               <input
                 type="number"
                 name="Price"
                 value={formData.Price}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="e.g., 25000"
-                className="w-full border border-neutral-200 rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] focus:outline-none transition-all"
+                min="0"
+                className={`w-full border rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:ring-1 focus:outline-none transition-all ${
+                  fieldErrors.Price 
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500" 
+                    : "border-neutral-200 focus:border-[#0a0a0a] focus:ring-[#0a0a0a]"
+                }`}
               />
+              {fieldErrors.Price && (
+                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {fieldErrors.Price}
+                </p>
+              )}
             </div>
 
             {/* Mileage */}
             <div>
-              <label className="block text-sm font-medium text-neutral-700 mb-2">Mileage</label>
+              <label className="block text-sm font-medium text-neutral-700 mb-2">
+                Mileage <span className="text-red-500">*</span>
+              </label>
               <input
                 type="number"
                 name="Mileage"
                 value={formData.Mileage}
                 onChange={handleChange}
+                onBlur={handleBlur}
                 placeholder="e.g., 15000"
-                className="w-full border border-neutral-200 rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] focus:outline-none transition-all"
+                min="0"
+                className={`w-full border rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:ring-1 focus:outline-none transition-all ${
+                  fieldErrors.Mileage 
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500" 
+                    : "border-neutral-200 focus:border-[#0a0a0a] focus:ring-[#0a0a0a]"
+                }`}
               />
+              {fieldErrors.Mileage && (
+                <p className="text-red-500 text-xs mt-1.5 flex items-center gap-1">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {fieldErrors.Mileage}
+                </p>
+              )}
             </div>
 
             {/* Trim */}
@@ -504,11 +720,57 @@ export default function AddVehicleModal({ isOpen, onClose, onSuccess }: AddVehic
                 name="WebAdDescription"
                 value={formData.WebAdDescription}
                 onChange={handleChange}
-                required
+                onBlur={handleBlur}
                 rows={4}
-                placeholder="Enter a detailed description of the vehicle..."
-                className="w-full border border-neutral-200 rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:border-[#0a0a0a] focus:ring-1 focus:ring-[#0a0a0a] focus:outline-none transition-all resize-none"
+                placeholder="Enter a detailed description of the vehicle (minimum 20 characters)..."
+                className={`w-full border rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:ring-1 focus:outline-none transition-all resize-none ${
+                  fieldErrors.WebAdDescription 
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500" 
+                    : "border-neutral-200 focus:border-[#0a0a0a] focus:ring-[#0a0a0a]"
+                }`}
               />
+              <div className="flex justify-between mt-1.5">
+                {fieldErrors.WebAdDescription ? (
+                  <p className="text-red-500 text-xs flex items-center gap-1">
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {fieldErrors.WebAdDescription}
+                  </p>
+                ) : (
+                  <span />
+                )}
+                <p className="text-neutral-400 text-xs">{formData.WebAdDescription.length} characters</p>
+              </div>
+            </div>
+
+            {/* Features & Equipment */}
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-neutral-700 mb-2">
+                Features & Equipment <span className="text-red-500">*</span>
+              </label>
+              <textarea
+                name="Equipments"
+                value={formData.Equipments}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                rows={4}
+                placeholder="List features and equipment (e.g., Leather Seats, Sunroof, Navigation, Bluetooth, Backup Camera, Heated Seats...)"
+                className={`w-full border rounded-xl px-4 py-3.5 text-[#0a0a0a] placeholder-neutral-400 focus:ring-1 focus:outline-none transition-all resize-none ${
+                  fieldErrors.Equipments 
+                    ? "border-red-400 focus:border-red-500 focus:ring-red-500" 
+                    : "border-neutral-200 focus:border-[#0a0a0a] focus:ring-[#0a0a0a]"
+                }`}
+              />
+              {fieldErrors.Equipments && (
+                <p className="text-red-500 text-xs flex items-center gap-1 mt-1.5">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  {fieldErrors.Equipments}
+                </p>
+              )}
+              <p className="text-neutral-400 text-xs mt-1.5">Separate features with commas</p>
             </div>
           </div>
 

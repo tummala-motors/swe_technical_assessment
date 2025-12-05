@@ -66,7 +66,27 @@ const yearRanges = [
   { key: "2023", label: "2023" },
   { key: "2020-2022", label: "2020-2022" },
   { key: "2015-2019", label: "2015-2019" },
+  { key: "2000-2014", label: "2000-2014" },
   { key: "classic", label: "Classic (<2000)" },
+];
+
+const fuelTypes = [
+  { key: "all", label: "All" },
+  { key: "gasoline", label: "Gasoline" },
+  { key: "diesel", label: "Diesel" },
+  { key: "electric", label: "Electric" },
+  { key: "hybrid", label: "Hybrid" },
+];
+
+const colorOptions = [
+  { key: "all", label: "All Colors", color: "linear-gradient(135deg, #ff0000, #00ff00, #0000ff)" },
+  { key: "black", label: "Black", color: "#0a0a0a" },
+  { key: "white", label: "White", color: "#ffffff" },
+  { key: "silver", label: "Silver", color: "#c0c0c0" },
+  { key: "red", label: "Red", color: "#dc2626" },
+  { key: "blue", label: "Blue", color: "#2563eb" },
+  { key: "gray", label: "Gray", color: "#6b7280" },
+  { key: "yellow", label: "Yellow", color: "#eab308" },
 ];
 
 const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle }, ref) => {
@@ -81,6 +101,10 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
   const [sortBy, setSortBy] = useState("default");
   const [priceRange, setPriceRange] = useState("all");
   const [yearRange, setYearRange] = useState("all");
+  const [fuelType, setFuelType] = useState("all");
+  const [colorFilter, setColorFilter] = useState("all");
+  const [priceMin, setPriceMin] = useState(0);
+  const [priceMax, setPriceMax] = useState(500000);
   const [showFilters, setShowFilters] = useState(false);
   const itemsPerPage = 5;
   const headerRef = useRef<HTMLDivElement>(null);
@@ -93,6 +117,10 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
       setFilter("all");
       setPriceRange("all");
       setYearRange("all");
+      setFuelType("all");
+      setColorFilter("all");
+      setPriceMin(0);
+      setPriceMax(500000);
       setSortBy("default");
       setCurrentPage(1);
     }
@@ -113,7 +141,7 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [filter, sortBy, priceRange, yearRange]);
+  }, [filter, sortBy, priceRange, yearRange, fuelType, colorFilter, priceMin, priceMax]);
 
   const fetchVehicles = async () => {
     try {
@@ -168,12 +196,32 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
     if (yearRange === "2023") return year === 2023;
     if (yearRange === "2020-2022") return year >= 2020 && year <= 2022;
     if (yearRange === "2015-2019") return year >= 2015 && year <= 2019;
+    if (yearRange === "2000-2014") return year >= 2000 && year <= 2014;
     if (yearRange === "classic") return year < 2000;
     return true;
   });
 
+  // Filter by fuel type
+  const fuelFiltered = yearFiltered.filter((vehicle) => {
+    if (fuelType === "all") return true;
+    const fuel = vehicle["Fuel Type"]?.toLowerCase() || "";
+    return fuel.includes(fuelType);
+  });
+
+  // Filter by color
+  const colorFiltered = fuelFiltered.filter((vehicle) => {
+    if (colorFilter === "all") return true;
+    const exteriorColor = vehicle["Exterior Color"]?.toLowerCase() || "";
+    return exteriorColor.includes(colorFilter);
+  });
+
+  // Filter by price slider
+  const sliderFiltered = colorFiltered.filter((vehicle) => {
+    return vehicle.Price >= priceMin && vehicle.Price <= priceMax;
+  });
+
   // Sort
-  const filteredVehicles = [...yearFiltered].sort((a, b) => {
+  const filteredVehicles = [...sliderFiltered].sort((a, b) => {
     if (sortBy === "price-low") return a.Price - b.Price;
     if (sortBy === "price-high") return b.Price - a.Price;
     if (sortBy === "year-new") return b.Year - a.Year;
@@ -217,12 +265,16 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
     return pages;
   };
 
-  const activeFiltersCount = [priceRange !== "all", yearRange !== "all", sortBy !== "default"].filter(Boolean).length;
+  const activeFiltersCount = [priceRange !== "all", yearRange !== "all", fuelType !== "all", colorFilter !== "all", sortBy !== "default", priceMin > 0, priceMax < 500000].filter(Boolean).length;
 
   const clearAllFilters = () => {
     setFilter("all");
     setPriceRange("all");
     setYearRange("all");
+    setFuelType("all");
+    setColorFilter("all");
+    setPriceMin(0);
+    setPriceMax(500000);
     setSortBy("default");
   };
 
@@ -271,17 +323,77 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
           </div>
         </div>
 
-        {/* Loading & Error States */}
+        {/* Loading Skeleton */}
         {loading && (
-          <div className="bg-white rounded-2xl overflow-hidden">
-            <div className="p-8 space-y-4">
+          <div className="bg-white rounded-3xl overflow-hidden shadow-sm border border-neutral-100">
+            {/* Skeleton Filter Bar */}
+            <div className="p-4 border-b border-neutral-100">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="h-8 w-24 skeleton rounded-lg" />
+                  <div className="h-10 w-28 skeleton rounded-full" />
+                </div>
+                <div className="h-10 w-40 skeleton rounded-xl" />
+              </div>
+            </div>
+            
+            {/* Skeleton Table Header */}
+            <div className="px-6 py-4 bg-neutral-50 border-b border-neutral-100">
+              <div className="flex items-center gap-6">
+                <div className="w-44 h-4 skeleton" />
+                <div className="w-20 h-4 skeleton" />
+                <div className="w-24 h-4 skeleton" />
+                <div className="w-20 h-4 skeleton" />
+                <div className="w-16 h-4 skeleton ml-auto" />
+              </div>
+            </div>
+            
+            {/* Skeleton Rows */}
+            <div className="divide-y divide-neutral-100">
               {[1, 2, 3, 4, 5].map((i) => (
-                <div key={i} className="flex items-center gap-6">
-                  <div className="w-24 h-16 skeleton rounded-lg" />
-                  <div className="flex-1 space-y-2"><div className="h-4 skeleton w-1/3" /><div className="h-3 skeleton w-1/4" /></div>
-                  <div className="h-5 skeleton w-24" />
+                <div key={i} className="px-6 py-5 flex items-center gap-6" style={{ animationDelay: `${i * 100}ms` }}>
+                  {/* Image */}
+                  <div className="w-44 h-28 skeleton rounded-xl" />
+                  
+                  {/* Details */}
+                  <div className="flex-1 space-y-3">
+                    <div className="h-5 skeleton w-2/3 rounded" />
+                    <div className="h-4 skeleton w-1/2 rounded" />
+                    <div className="flex gap-3">
+                      <div className="h-6 w-16 skeleton rounded-full" />
+                      <div className="h-6 w-20 skeleton rounded-full" />
+                    </div>
+                  </div>
+                  
+                  {/* VIN */}
+                  <div className="w-24">
+                    <div className="h-4 skeleton w-full rounded" />
+                  </div>
+                  
+                  {/* Mileage */}
+                  <div className="w-24">
+                    <div className="h-4 skeleton w-3/4 rounded" />
+                  </div>
+                  
+                  {/* Price */}
+                  <div className="w-28">
+                    <div className="h-6 skeleton w-full rounded" />
+                  </div>
+                  
+                  {/* Action */}
+                  <div className="w-12 h-12 skeleton rounded-full" />
                 </div>
               ))}
+            </div>
+            
+            {/* Skeleton Pagination */}
+            <div className="px-6 py-4 border-t border-neutral-100 flex items-center justify-between">
+              <div className="h-4 w-40 skeleton rounded" />
+              <div className="flex gap-2">
+                {[1, 2, 3, 4, 5].map((i) => (
+                  <div key={i} className="w-10 h-10 skeleton rounded-xl" />
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -351,42 +463,148 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
               </div>
 
               {/* Expandable Filters */}
-              <div className={`grid grid-cols-1 sm:grid-cols-2 gap-4 overflow-hidden transition-all duration-500 ${showFilters ? "mt-4 pt-4 border-t border-neutral-100 max-h-40 opacity-100" : "max-h-0 opacity-0"}`}>
-                {/* Price Range */}
-                <div>
-                  <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">Price Range</label>
-                  <div className="flex flex-wrap gap-2">
-                    {priceRanges.map((range) => (
-                      <button
-                        key={range.key}
-                        onClick={() => setPriceRange(range.key)}
-                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
-                          priceRange === range.key
-                            ? "bg-[#0a0a0a] text-white"
-                            : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
-                        }`}
-                      >
-                        {range.label}
-                      </button>
-                    ))}
+              <div className={`overflow-hidden transition-all duration-500 ${showFilters ? "mt-4 pt-4 border-t border-neutral-100 max-h-[500px] opacity-100" : "max-h-0 opacity-0"}`}>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                  {/* Price Slider - Dual Range */}
+                  <div className="lg:col-span-2">
+                    <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-3">Price Range</label>
+                    <div className="bg-neutral-50 rounded-2xl p-5">
+                      {/* Price Display */}
+                      <div className="flex items-center justify-between mb-6">
+                        <div className="bg-white px-4 py-2 rounded-xl border border-neutral-200">
+                          <span className="text-xs text-neutral-400 block">Min</span>
+                          <span className="text-[#0a0a0a] font-semibold text-lg">{formatPrice(priceMin)}</span>
+                        </div>
+                        <div className="flex-1 flex items-center justify-center">
+                          <div className="w-8 h-px bg-neutral-300" />
+                          <span className="mx-3 text-neutral-400 text-sm">to</span>
+                          <div className="w-8 h-px bg-neutral-300" />
+                        </div>
+                        <div className="bg-white px-4 py-2 rounded-xl border border-neutral-200 text-right">
+                          <span className="text-xs text-neutral-400 block">Max</span>
+                          <span className="text-[#0a0a0a] font-semibold text-lg">{formatPrice(priceMax)}</span>
+                        </div>
+                      </div>
+                      
+                      {/* Dual Range Slider */}
+                      <div className="relative h-6 flex items-center">
+                        {/* Track Background */}
+                        <div className="absolute w-full h-2 bg-neutral-200 rounded-full" />
+                        
+                        {/* Active Track */}
+                        <div 
+                          className="absolute h-2 bg-[#0a0a0a] rounded-full"
+                          style={{
+                            left: `${(priceMin / 500000) * 100}%`,
+                            right: `${100 - (priceMax / 500000) * 100}%`,
+                          }}
+                        />
+                        
+                        {/* Min Slider */}
+                        <input
+                          type="range"
+                          min="0"
+                          max="500000"
+                          step="5000"
+                          value={priceMin}
+                          onChange={(e) => {
+                            const value = Number(e.target.value);
+                            if (value < priceMax - 5000) setPriceMin(value);
+                          }}
+                          className="absolute w-full h-2 appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#0a0a0a] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:transition-transform [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#0a0a0a] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:cursor-pointer"
+                          style={{ zIndex: priceMin > 250000 ? 5 : 3 }}
+                        />
+                        
+                        {/* Max Slider */}
+                        <input
+                          type="range"
+                          min="0"
+                          max="500000"
+                          step="5000"
+                          value={priceMax}
+                          onChange={(e) => {
+                            const value = Number(e.target.value);
+                            if (value > priceMin + 5000) setPriceMax(value);
+                          }}
+                          className="absolute w-full h-2 appearance-none bg-transparent pointer-events-none [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#0a0a0a] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:hover:scale-110 [&::-webkit-slider-thumb]:transition-transform [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#0a0a0a] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:cursor-pointer"
+                          style={{ zIndex: priceMax < 250000 ? 5 : 4 }}
+                        />
+                      </div>
+                      
+                      {/* Scale Labels */}
+                      <div className="flex justify-between mt-2 text-xs text-neutral-400">
+                        <span>$0</span>
+                        <span>$125K</span>
+                        <span>$250K</span>
+                        <span>$375K</span>
+                        <span>$500K</span>
+                      </div>
+                      
+                    </div>
+                  </div>
+
+                  {/* Year Range */}
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-3">Year</label>
+                    <div className="flex flex-wrap gap-2">
+                      {yearRanges.map((range) => (
+                        <button
+                          key={range.key}
+                          onClick={() => setYearRange(range.key)}
+                          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
+                            yearRange === range.key
+                              ? "bg-[#0a0a0a] text-white"
+                              : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                          }`}
+                        >
+                          {range.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Fuel Type */}
+                  <div>
+                    <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-3">Fuel Type</label>
+                    <div className="flex flex-wrap gap-2">
+                      {fuelTypes.map((fuel) => (
+                        <button
+                          key={fuel.key}
+                          onClick={() => setFuelType(fuel.key)}
+                          className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
+                            fuelType === fuel.key
+                              ? "bg-[#0a0a0a] text-white"
+                              : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+                          }`}
+                        >
+                          {fuel.label}
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
 
-                {/* Year Range */}
-                <div>
-                  <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">Year</label>
-                  <div className="flex flex-wrap gap-2">
-                    {yearRanges.map((range) => (
+                {/* Color Filter */}
+                <div className="mt-6">
+                  <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-3">Exterior Color</label>
+                  <div className="flex flex-wrap gap-3">
+                    {colorOptions.map((color) => (
                       <button
-                        key={range.key}
-                        onClick={() => setYearRange(range.key)}
-                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
-                          yearRange === range.key
+                        key={color.key}
+                        onClick={() => setColorFilter(color.key)}
+                        className={`group flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
+                          colorFilter === color.key
                             ? "bg-[#0a0a0a] text-white"
                             : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                         }`}
                       >
-                        {range.label}
+                        <span 
+                          className={`w-5 h-5 rounded-full border-2 transition-all ${
+                            colorFilter === color.key ? "border-white" : "border-neutral-300 group-hover:border-neutral-400"
+                          }`}
+                          style={{ background: color.color }}
+                        />
+                        {color.label}
                       </button>
                     ))}
                   </div>
@@ -404,6 +622,76 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
                 <div className="col-span-1"></div>
               </div>
 
+              {/* Empty State */}
+              {filteredVehicles.length === 0 && (
+                <div className="py-20 px-6 text-center">
+                  <div className="max-w-sm mx-auto">
+                    {/* Illustration */}
+                    <div className="relative w-40 h-40 mx-auto mb-8">
+                      <div className="absolute inset-0 bg-gradient-to-br from-neutral-100 to-neutral-200 rounded-full animate-pulse" />
+                      <div className="absolute inset-4 bg-white rounded-full flex items-center justify-center">
+                        <svg className="w-16 h-16 text-neutral-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                        </svg>
+                      </div>
+                      {/* Decorative elements */}
+                      <div className="absolute -top-2 -right-2 w-6 h-6 bg-neutral-200 rounded-full" />
+                      <div className="absolute -bottom-1 -left-3 w-4 h-4 bg-neutral-300 rounded-full" />
+                      <div className="absolute top-1/2 -right-6 w-3 h-3 bg-neutral-200 rounded-full" />
+                    </div>
+                    
+                    <h3 className="text-xl font-semibold text-[#0a0a0a] mb-3">No vehicles found</h3>
+                    <p className="text-neutral-500 mb-6">
+                      We couldn't find any vehicles matching your filters. Try adjusting your search criteria.
+                    </p>
+                    
+                    {/* Active filters summary */}
+                    {activeFiltersCount > 0 && (
+                      <div className="mb-6">
+                        <p className="text-sm text-neutral-400 mb-3">Active filters:</p>
+                        <div className="flex flex-wrap justify-center gap-2">
+                          {filter !== "all" && (
+                            <span className="px-3 py-1 bg-neutral-100 text-neutral-600 text-sm rounded-full">
+                              Category: {carTypes.find(t => t.key === filter)?.label}
+                            </span>
+                          )}
+                          {(priceMin > 0 || priceMax < 500000) && (
+                            <span className="px-3 py-1 bg-neutral-100 text-neutral-600 text-sm rounded-full">
+                              Price: {formatPrice(priceMin)} - {formatPrice(priceMax)}
+                            </span>
+                          )}
+                          {yearRange !== "all" && (
+                            <span className="px-3 py-1 bg-neutral-100 text-neutral-600 text-sm rounded-full">
+                              Year: {yearRanges.find(y => y.key === yearRange)?.label}
+                            </span>
+                          )}
+                          {fuelType !== "all" && (
+                            <span className="px-3 py-1 bg-neutral-100 text-neutral-600 text-sm rounded-full">
+                              Fuel: {fuelTypes.find(f => f.key === fuelType)?.label}
+                            </span>
+                          )}
+                          {colorFilter !== "all" && (
+                            <span className="px-3 py-1 bg-neutral-100 text-neutral-600 text-sm rounded-full">
+                              Color: {colorOptions.find(c => c.key === colorFilter)?.label}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    
+                    <button
+                      onClick={clearAllFilters}
+                      className="bg-[#0a0a0a] text-white px-8 py-3 rounded-full font-medium transition-all hover:bg-neutral-800 inline-flex items-center gap-2"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                      </svg>
+                      Reset All Filters
+                    </button>
+                  </div>
+                </div>
+              )}
+
               <div className="divide-y divide-neutral-100">
                 {paginatedVehicles.map((vehicle, index) => {
                   const vehicleId = vehicle["Vehicle ID"] || vehicle.VIN;
@@ -416,7 +704,7 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
                       onMouseEnter={() => setHoveredRow(vehicleId)}
                       onMouseLeave={() => setHoveredRow(null)}>
                       <div className="col-span-4 lg:col-span-5 flex items-center gap-4">
-                        <div className={`relative w-24 h-16 lg:w-32 lg:h-20 rounded-xl overflow-hidden bg-neutral-100 flex-shrink-0 transition-transform duration-500 ${hoveredRow === vehicleId ? "scale-105" : ""}`}>
+                        <div className={`relative w-32 h-20 lg:w-44 lg:h-28 rounded-xl overflow-hidden bg-neutral-100 flex-shrink-0 transition-transform duration-500 ${hoveredRow === vehicleId ? "scale-105" : ""}`}>
                           {primaryImage ? (
                             <img src={primaryImage} alt={`${vehicle.Year} ${vehicle.Make} ${vehicle.Model}`} className="w-full h-full object-cover" />
                           ) : (
@@ -436,7 +724,7 @@ const VehicleGrid = forwardRef<VehicleGridRef, VehicleGridProps>(({ onAddVehicle
                         </div>
                       </div>
                       <div className="col-span-2 hidden lg:flex items-center">
-                        <span className="text-sm text-neutral-600 font-mono tracking-tight">{vehicle.VIN ? `...${vehicle.VIN.slice(-8)}` : "N/A"}</span>
+                        <span className="text-sm text-neutral-600 font-mono tracking-tight uppercase">{vehicle.VIN ? `...${vehicle.VIN.slice(-8).toUpperCase()}` : "N/A"}</span>
                       </div>
                       <div className="col-span-2">
                         <span className="text-[#0a0a0a] font-medium">{formatMileage(vehicle.Mileage)}</span>

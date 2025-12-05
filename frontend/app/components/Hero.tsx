@@ -12,6 +12,10 @@ const heroImages = [
     title: "Timeless Elegance",
   },
   {
+    url: "https://images.unsplash.com/photo-1592198084033-aade902d1aae?w=1920&q=80",
+    title: "Racing Red",
+  },
+  {
     url: "https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=1920&q=80",
     title: "Pure Excitement",
   },
@@ -24,8 +28,16 @@ const heroImages = [
     title: "Executive Style",
   },
   {
+    url: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=1920&q=80",
+    title: "Ferrari Red",
+  },
+  {
     url: "https://images.unsplash.com/photo-1616422285623-13ff0162193c?w=1920&q=80",
     title: "Bold Statement",
+  },
+  {
+    url: "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=1920&q=80",
+    title: "Sunset Yellow",
   },
 ];
 
@@ -73,20 +85,19 @@ export default function Hero() {
           }`}
         >
           <div
-            className="absolute inset-0 bg-cover bg-center"
+            className="absolute inset-0 bg-cover bg-right-bottom"
             style={{
               backgroundImage: `url(${image.url})`,
-              transform: index === currentImage ? "scale(1.15)" : "scale(1)",
+              transform: index === currentImage ? "scale(1.1)" : "scale(1)",
               transition: "transform 8s ease-out",
             }}
           />
         </div>
       ))}
 
-      {/* Multi-layer Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/60 to-black/30" />
-      <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/50" />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black/80" />
+      {/* Multi-layer Gradient Overlay - Lighter to show more car */}
+      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30" />
 
       {/* Animated Background Pattern */}
       <div className="absolute inset-0 opacity-[0.03]">
@@ -191,19 +202,19 @@ export default function Hero() {
             >
               <button
                 onClick={scrollToInventory}
-                className="group relative bg-white text-[#0a0a0a] px-10 py-5 rounded-full font-medium tracking-wide overflow-hidden transition-all duration-500 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
+                className="group relative bg-white text-[#0a0a0a] px-7 py-3.5 rounded-full font-medium text-sm tracking-wide overflow-hidden transition-all duration-500 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
               >
-                <span className="relative z-10 flex items-center gap-3">
+                <span className="relative z-10 flex items-center gap-2">
                   Browse Collection
-                  <svg className="w-5 h-5 transition-transform duration-500 group-hover:translate-x-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-4 h-4 transition-transform duration-500 group-hover:translate-x-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                   </svg>
                 </span>
                 <div className="absolute inset-0 bg-neutral-100 translate-y-full group-hover:translate-y-0 transition-transform duration-500" />
               </button>
-              <button className="group px-10 py-5 rounded-full font-medium tracking-wide border border-white/20 text-white transition-all duration-500 hover:bg-white/10 hover:border-white/40 flex items-center gap-3">
-                <span className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-all duration-300">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <button className="group px-7 py-3.5 rounded-full font-medium text-sm tracking-wide border border-white/20 text-white transition-all duration-500 hover:bg-white/10 hover:border-white/40 flex items-center gap-2">
+                <span className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center group-hover:bg-white/20 transition-all duration-300">
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                   </svg>
                 </span>
@@ -211,19 +222,6 @@ export default function Hero() {
               </button>
             </div>
           </div>
-        </div>
-      </div>
-
-      {/* Scroll Indicator with Animation */}
-      <div 
-        className={`absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-4 transition-all duration-1000 ${
-          isLoaded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"
-        }`}
-        style={{ transitionDelay: "1100ms" }}
-      >
-        <span className="text-white/40 text-xs tracking-[0.3em] uppercase">Scroll</span>
-        <div className="w-6 h-10 border border-white/30 rounded-full flex justify-center p-2">
-          <div className="w-1 h-2 bg-white/60 rounded-full animate-bounce" />
         </div>
       </div>
 
@@ -256,15 +254,6 @@ export default function Hero() {
         ))}
       </div>
 
-      {/* Bottom Progress Bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-white/10">
-        <div 
-          className="h-full bg-white transition-all duration-300"
-          style={{ 
-            width: `${((currentImage + 1) / heroImages.length) * 100}%`,
-          }}
-        />
-      </div>
 
     </section>
   );

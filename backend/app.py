@@ -31,10 +31,15 @@ def get_all_vehicles():
     Returns: JSON array of all vehicles with their details
     """
     try:
+        print("📡 Fetching vehicles from Supabase...")
         response = supabase.table("vehicles").select("*").execute()
+        print(f"✅ Got {len(response.data)} vehicles")
         return jsonify(response.data), 200
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        import traceback
+        print(f"❌ Error fetching vehicles: {str(e)}")
+        print(traceback.format_exc())
+        return jsonify({"error": str(e), "traceback": traceback.format_exc()}), 500
 
 
 @app.route("/api/vehicles", methods=["POST"])
@@ -83,12 +88,17 @@ def add_vehicle():
         # Remove None values to let database use defaults
         vehicle_data = {k: v for k, v in vehicle_data.items() if v is not None}
         
+        print(f"📝 Inserting vehicle data: {vehicle_data}")
         response = supabase.table("vehicles").insert(vehicle_data).execute()
+        print(f"✅ Vehicle inserted successfully: {response.data}")
         
         return jsonify(response.data[0] if response.data else {}), 201
         
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        import traceback
+        print(f"❌ Error adding vehicle: {str(e)}")
+        print(traceback.format_exc())
+        return jsonify({"error": str(e), "details": traceback.format_exc()}), 500
 
 
 @app.route("/api/upload-image", methods=["POST"])

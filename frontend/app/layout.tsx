@@ -25,8 +25,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className={`${outfit.variable} ${bebasNeue.variable}`} style={{ fontFamily: "var(--font-outfit), sans-serif" }}>
+    <html lang="en" suppressHydrationWarning>
+      <body 
+        className={`${outfit.variable} ${bebasNeue.variable}`} 
+        style={{ fontFamily: "var(--font-outfit), sans-serif" }}
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>
