@@ -7,7 +7,7 @@ A modern, elegant vehicle inventory management system built with Next.js, Flask,
 ## 🎥 Demo Video
 
 <!-- Upload your video to Google Drive, YouTube (unlisted), or Loom and paste the link below -->
-[Watch the demo video here](YOUR_VIDEO_LINK_HERE)
+[Watch the demo video here](https://drive.google.com/file/d/1RNitl1c3pX99tYFdnN98MfiMEeft_HuA/view?usp=drive_link)
 
 > The video demonstrates:
 > - Adding a new vehicle using the form
