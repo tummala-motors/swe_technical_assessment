@@ -2,6 +2,20 @@
 
 This project consists of a FastAPI backend and a Next.js frontend for managing vehicle listings.
 
+## Video Tutorial
+
+<!-- Option 1: YouTube/Vimeo Embed (recommended for hosted videos) -->
+<iframe width="560" height="315" src="https://drive.google.com/file/d/1Cl4_afZ0E4hdJp3kmUkTcjsZ7kWPxe-Z/view?usp=sharing" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
+<!-- Option 2: Local video file (place video in project and reference it) -->
+<!-- <video width="560" height="315" controls>
+  <source src="path/to/your/video.mp4" type="video/mp4">
+  Your browser does not support the video tag.
+</video> -->
+
+<!-- Option 3: Direct link to video file -->
+<!-- [Watch Setup Tutorial](path/to/your/video.mp4) -->
+
 ## Prerequisites
 
 - **Python 3.8+** (for backend)
