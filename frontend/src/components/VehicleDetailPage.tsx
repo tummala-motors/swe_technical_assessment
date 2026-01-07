@@ -17,6 +17,8 @@ import {
   Image,
   SimpleGrid,
   Flex,
+  Modal,
+  ActionIcon,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useEffect, useState } from "react";
@@ -45,6 +47,7 @@ import {
   ChevronRight,
   Copy,
   TrendingUp,
+  X,
 } from "lucide-react";
 
 // Color name to hex mapping
@@ -96,6 +99,8 @@ export default function VehicleDetailPage({ vehicleId }: VehicleDetailPageProps)
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [modalImageIndex, setModalImageIndex] = useState(0);
 
   useEffect(() => {
     async function fetchVehicle() {
@@ -233,6 +238,23 @@ export default function VehicleDetailPage({ vehicleId }: VehicleDetailPageProps)
     setCurrentImageIndex(index);
   };
 
+  const openImageModal = (index: number) => {
+    setModalImageIndex(index);
+    setImageModalOpen(true);
+  };
+
+  const closeImageModal = () => {
+    setImageModalOpen(false);
+  };
+
+  const nextModalImage = () => {
+    setModalImageIndex((prev) => (prev + 1) % allImages.length);
+  };
+
+  const prevModalImage = () => {
+    setModalImageIndex((prev) => (prev - 1 + allImages.length) % allImages.length);
+  };
+
   return (
     <div
       style={{
@@ -273,6 +295,7 @@ export default function VehicleDetailPage({ vehicleId }: VehicleDetailPageProps)
                 <Stack gap="md">
                   {/* Main Image */}
                   <Box
+                    onClick={() => openImageModal(currentImageIndex)}
                     style={{
                       position: "relative",
                       width: "100%",
@@ -280,6 +303,7 @@ export default function VehicleDetailPage({ vehicleId }: VehicleDetailPageProps)
                       borderRadius: "8px",
                       overflow: "hidden",
                       backgroundColor: "#f3f4f6",
+                      cursor: "pointer",
                     }}
                   >
                     <Image
@@ -372,7 +396,11 @@ export default function VehicleDetailPage({ vehicleId }: VehicleDetailPageProps)
                       {allImages.map((url, index) => (
                         <Box
                           key={index}
-                          onClick={() => goToImage(index)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            goToImage(index);
+                            openImageModal(index);
+                          }}
                           style={{
                             position: "relative",
                             aspectRatio: "16/10",
@@ -778,6 +806,165 @@ export default function VehicleDetailPage({ vehicleId }: VehicleDetailPageProps)
           </Grid.Col>
         </Grid>
       </Container>
+
+      {/* Image Modal */}
+      <Modal
+        opened={imageModalOpen}
+        onClose={closeImageModal}
+        fullScreen
+        padding={0}
+        withCloseButton={false}
+        styles={{
+          body: { padding: 0, height: "100vh" },
+          content: { 
+            backgroundColor: "rgba(0, 0, 0, 0.95)",
+            height: "100vh",
+            maxWidth: "100vw",
+          },
+          inner: { padding: "1rem" },
+        }}
+      >
+        <Box
+          style={{
+            position: "relative",
+            width: "100%",
+            height: "calc(100vh - 2rem)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            overflow: "auto",
+            padding: "1rem",
+            boxSizing: "border-box",
+          }}
+        >
+          {/* Close Button */}
+          <ActionIcon
+            onClick={closeImageModal}
+            size="lg"
+            radius="xl"
+            variant="filled"
+            style={{
+              position: "absolute",
+              top: "1rem",
+              right: "1rem",
+              zIndex: 100,
+              backgroundColor: "rgba(255, 255, 255, 0.9)",
+              color: "#111827",
+            }}
+          >
+            <X size={20} />
+          </ActionIcon>
+
+          {/* Main Image Container */}
+          <Box
+            style={{
+              width: "100%",
+              height: "100%",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              position: "relative",
+            }}
+          >
+            <img
+              src={allImages[modalImageIndex]}
+              alt={`${vehicle.year} ${vehicle.make} ${vehicle.model} - Image ${modalImageIndex + 1}`}
+              style={{
+                maxWidth: "90vw",
+                maxHeight: "90vh",
+                width: "auto",
+                height: "auto",
+                objectFit: "contain",
+                display: "block",
+              }}
+            />
+          </Box>
+
+          {/* Navigation Arrows */}
+          {allImages.length > 1 && (
+            <>
+              <Button
+                variant="filled"
+                size="lg"
+                radius="xl"
+                style={{
+                  position: "absolute",
+                  left: "1rem",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  backgroundColor: "rgba(255, 255, 255, 0.9)",
+                  color: "#111827",
+                  border: "none",
+                  cursor: "pointer",
+                  zIndex: 100,
+                  width: "48px",
+                  height: "48px",
+                  padding: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: "48px",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  prevModalImage();
+                }}
+              >
+                <ChevronLeft size={24} />
+              </Button>
+              <Button
+                variant="filled"
+                size="lg"
+                radius="xl"
+                style={{
+                  position: "absolute",
+                  right: "1rem",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  backgroundColor: "rgba(255, 255, 255, 0.9)",
+                  color: "#111827",
+                  border: "none",
+                  cursor: "pointer",
+                  zIndex: 100,
+                  width: "48px",
+                  height: "48px",
+                  padding: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  minWidth: "48px",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
+                }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  nextModalImage();
+                }}
+              >
+                <ChevronRight size={24} />
+              </Button>
+            </>
+          )}
+
+          {/* Image Counter */}
+          {allImages.length > 1 && (
+            <Badge
+              size="lg"
+              style={{
+                position: "absolute",
+                bottom: "1rem",
+                right: "1rem",
+                backgroundColor: "rgba(0, 0, 0, 0.75)",
+                color: "white",
+                padding: "8px 12px",
+                zIndex: 100,
+              }}
+            >
+              {modalImageIndex + 1} / {allImages.length}
+            </Badge>
+          )}
+        </Box>
+      </Modal>
     </div>
   );
 }
