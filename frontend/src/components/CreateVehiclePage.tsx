@@ -478,7 +478,14 @@ export default function CreateVehiclePage() {
                   </Alert>
                 )} */}
 
-                <Box style={{ width: "100%", overflow: "hidden" }}>
+                <Box 
+                  style={{ 
+                    width: "100%", 
+                    overflowX: "auto",
+                    overflowY: "hidden",
+                    WebkitOverflowScrolling: "touch",
+                  }}
+                >
                   <Stepper
                     active={activeSlide}
                     onStepClick={setActiveSlide}
@@ -487,32 +494,30 @@ export default function CreateVehiclePage() {
                     size="sm"
                     styles={{
                       root: {
-                        width: "100%",
-                        overflow: "hidden",
+                        width: "max-content",
+                        minWidth: "100%",
+                        paddingBottom: "8px",
                       },
                       steps: {
                         display: "flex",
-                        justifyContent: "space-between",
-                        width: "100%",
+                        width: "max-content",
+                        minWidth: "100%",
                         flexWrap: "nowrap",
-                        overflow: "hidden",
                       },
                       step: {
-                        flex: "1 1 0",
-                        minWidth: 0,
-                        maxWidth: "100%",
+                        flex: "0 0 auto",
+                        minWidth: "80px",
+                        maxWidth: "none",
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
-                        padding: "0 4px",
-                        overflow: "hidden",
+                        padding: "0 8px",
                       },
                       stepBody: {
                         display: "flex",
                         flexDirection: "column",
                         alignItems: "center",
                         width: "100%",
-                        overflow: "hidden",
                       },
                       stepIcon: {
                         marginBottom: "8px",
@@ -526,16 +531,15 @@ export default function CreateVehiclePage() {
                         lineHeight: 1.2,
                         wordBreak: "break-word",
                         width: "100%",
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
+                        whiteSpace: "normal",
                       },
                       separator: {
-                        marginLeft: "2px",
-                        marginRight: "2px",
+                        marginLeft: "4px",
+                        marginRight: "4px",
                         marginTop: "-18px",
-                        flex: "1 1 0",
-                        minWidth: "10px",
-                        maxWidth: "100%",
+                        flex: "0 0 20px",
+                        minWidth: "20px",
+                        maxWidth: "none",
                       },
                     }}
                   >

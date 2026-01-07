@@ -165,7 +165,7 @@ You should see output indicating the server is running:
 
 A video demonstration of the application is available showing the key features and use cases:
 
-📹 **Video**: [Vehicle Inventory Demonstration](./assets/Vehicle%20Inventory.mp4)
+📹 **Video**: [Vehicle Inventory Demonstration](./assets/Tummala-TakeHomeAssignment.mp4)
 
 The video demonstrates:
 - Adding a new vehicle using the form

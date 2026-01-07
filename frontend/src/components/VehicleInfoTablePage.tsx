@@ -17,6 +17,7 @@ import {
   Select,
   Pagination,
   Flex,
+  ScrollArea,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import React, { useEffect, useState, Fragment } from "react";
@@ -241,60 +242,62 @@ export default function VehicleInfoTablePage() {
            <Table.Td 
              fw={600} 
              c="dark"
+             p={{ base: "xs", sm: "md" }}
              style={{
-               padding: "16px",
                borderTop: "1px solid #F3F4F6",
                borderBottom: "1px solid #F3F4F6",
                borderLeft: "1px solid #F3F4F6",
                borderTopLeftRadius: "8px",
                borderBottomLeftRadius: "8px",
              }}
+             w={{ base: 50, sm: "auto" }}
            >
-             {rowNumber}
+             <Text size={{ base: "xs", sm: "sm" }}>{rowNumber}</Text>
            </Table.Td>
            <Table.Td 
              style={{ 
                fontFamily: "monospace",
-               padding: "16px",
                borderTop: "1px solid #F3F4F6",
                borderBottom: "1px solid #F3F4F6",
              }} 
              fw={500} 
              c="dark"
+             p={{ base: "xs", sm: "md" }}
            >
-             {vehicle.vin}
+             <Text size={{ base: "xs", sm: "sm" }} style={{ wordBreak: "break-all" }}>
+               {vehicle.vin}
+             </Text>
            </Table.Td>
             <Table.Td
+              p={{ base: "xs", sm: "md" }}
               style={{
-                padding: "16px",
                 borderTop: "1px solid #F3F4F6",
                 borderBottom: "1px solid #F3F4F6",
                 borderRight: "1px solid #F3F4F6",
                 borderTopRightRadius: "8px",
                 borderBottomRightRadius: "8px",
-                width: "200px",
-                whiteSpace: "nowrap",
               }}
+              w={{ base: 150, sm: 200 }}
             >
               <Group gap="xs" wrap="nowrap">
                 <Text
-                  size="sm"
+                  size={{ base: "xs", sm: "sm" }}
                   c="#C1121F"
                   fw={600}
                   style={{ cursor: "pointer", whiteSpace: "nowrap" }}
                   onClick={() => handleViewDetails(vehicle.vehicle_id)}
                 >
-                  {isExpanded ? "Hide Details" : "Quick View"}
+                  {isExpanded ? "Hide" : "View"}
                 </Text>
-                <Text size="sm" c="dimmed" style={{ whiteSpace: "nowrap" }}>|</Text>
+                <Text size={{ base: "xs", sm: "sm" }} c="dimmed" style={{ whiteSpace: "nowrap" }}>|</Text>
                 <Text
-                  size="sm"
+                  size={{ base: "xs", sm: "sm" }}
                   c="#C1121F"
                   fw={600}
                   style={{ cursor: "pointer", whiteSpace: "nowrap" }}
                   onClick={() => router.push(`/vehicles/${vehicle.vehicle_id}`)}
                 >
-                  Preview Link
+                  Preview
                 </Text>
               </Group>
             </Table.Td>
@@ -303,21 +306,21 @@ export default function VehicleInfoTablePage() {
           <Table.Tr>
             <Table.Td 
               colSpan={3} 
-              p="xl"
+              p={{ base: "md", sm: "xl" }}
               style={{
                 backgroundColor: "#f9fafb",
               }}
             >
               {isLoading ? (
-                <Group justify="center" p="xl">
-                  <Loader size="md" />
-                  <Text>Loading vehicle details...</Text>
+                <Group justify="center" p={{ base: "md", sm: "xl" }}>
+                  <Loader size={{ base: "sm", sm: "md" }} />
+                  <Text size={{ base: "sm", sm: "md" }}>Loading vehicle details...</Text>
                 </Group>
               ) : details ? (
-                <Grid>
+                <Grid gutter={{ base: "xs", sm: "md" }}>
                   {/* Left Column: First Image + Details */}
-                  <Grid.Col span={6}>
-                    <Stack gap="md">
+                  <Grid.Col span={{ base: 12, sm: 6 }}>
+                    <Stack gap={{ base: "sm", sm: "md" }}>
                       {/* First Image - i1 or photoUrls[0] */}
                       {leftImage && (
                         <Image
@@ -332,22 +335,22 @@ export default function VehicleInfoTablePage() {
                       {/* Details */}
                       <Stack gap="xs">
                         {/* Year Make Model */}
-                        <Text size="xl" fw={700} c="dark">
+                        <Text size={{ base: "lg", sm: "xl" }} fw={700} c="dark">
                           {details.year} {details.make} {details.model}
                         </Text>
 
                         {/* Trim */}
                         {details.trim && (
-                          <Text size="md" c="dimmed">
+                          <Text size={{ base: "sm", sm: "md" }} c="dimmed">
                             {details.trim}
                           </Text>
                         )}
 
                         {/* Interior, Exterior, and Price */}
-                        <Flex justify="space-between" align="center" gap="md" wrap="wrap">
-                          <Group gap="md">
+                        <Stack gap="xs">
+                          <Group gap={{ base: "sm", sm: "md" }} wrap="wrap">
                             <Group gap="xs">
-                              <Text size="sm" c="dimmed">Interior:</Text>
+                              <Text size={{ base: "xs", sm: "sm" }} c="dimmed">Interior:</Text>
                               <Box
                                 style={{
                                   width: 16,
@@ -359,7 +362,7 @@ export default function VehicleInfoTablePage() {
                               />
                             </Group>
                             <Group gap="xs">
-                              <Text size="sm" c="dimmed">Exterior:</Text>
+                              <Text size={{ base: "xs", sm: "sm" }} c="dimmed">Exterior:</Text>
                               <Box
                                 style={{
                                   width: 16,
@@ -371,16 +374,16 @@ export default function VehicleInfoTablePage() {
                               />
                             </Group>
                           </Group>
-                          <Text size="lg" fw={600} c="dark">
+                          <Text size={{ base: "md", sm: "lg" }} fw={600} c="dark">
                             {formatPrice(details.price)}
                           </Text>
-                        </Flex>
+                        </Stack>
 
                         {/* Transmission and Fuel */}
-                        <Group gap="md">
+                        <Group gap={{ base: "xs", sm: "md" }} wrap="wrap">
                           {details.transmission && (
                             <Text
-                              size="sm"
+                              size={{ base: "xs", sm: "sm" }}
                               fw={500}
                               c="dark"
                               style={{
@@ -397,25 +400,25 @@ export default function VehicleInfoTablePage() {
                           )}
                           {details.fuel_type && (
                             <Group gap="xs">
-                              <Text size="sm" c="dark" fw={500}>Fuel:</Text>
+                              <Text size={{ base: "xs", sm: "sm" }} c="dark" fw={500}>Fuel:</Text>
                               {getFuelIcon(details.fuel_type)}
-                              <Text size="sm" c="dark">{details.fuel_type}</Text>
+                              <Text size={{ base: "xs", sm: "sm" }} c="dark">{details.fuel_type}</Text>
                             </Group>
                           )}
                         </Group>
 
                         {/* Stock Number and Dealer Name */}
-                        <Group gap="md" mt="xs">
+                        <Group gap={{ base: "xs", sm: "md" }} mt="xs" wrap="wrap">
                           {details.stock_number && (
                             <Group gap="xs">
-                              <Text size="sm" c="dimmed" fw={500}>Stock #:</Text>
-                              <Text size="sm" c="dark" fw={600}>{details.stock_number}</Text>
+                              <Text size={{ base: "xs", sm: "sm" }} c="dimmed" fw={500}>Stock #:</Text>
+                              <Text size={{ base: "xs", sm: "sm" }} c="dark" fw={600}>{details.stock_number}</Text>
                             </Group>
                           )}
                           {details.dealer_name && (
                             <Group gap="xs">
-                              <Text size="sm" c="dimmed" fw={500}>Dealer:</Text>
-                              <Text size="sm" c="dark" fw={600}>{details.dealer_name}</Text>
+                              <Text size={{ base: "xs", sm: "sm" }} c="dimmed" fw={500}>Dealer:</Text>
+                              <Text size={{ base: "xs", sm: "sm" }} c="dark" fw={600}>{details.dealer_name}</Text>
                             </Group>
                           )}
                         </Group>
@@ -424,7 +427,7 @@ export default function VehicleInfoTablePage() {
                   </Grid.Col>
 
                   {/* Right Column: Second Image - i1 or photoUrls[1] */}
-                  <Grid.Col span={6}>
+                  <Grid.Col span={{ base: 12, sm: 6 }}>
                     {rightImage && (
                       <Image
                         src={rightImage}
@@ -437,7 +440,7 @@ export default function VehicleInfoTablePage() {
                   </Grid.Col>
                 </Grid>
               ) : (
-                <Text c="red" ta="center" p="xl">
+                <Text c="red" ta="center" p={{ base: "md", sm: "xl" }} size={{ base: "sm", sm: "md" }}>
                   Failed to load vehicle details
                 </Text>
               )}
@@ -455,21 +458,21 @@ export default function VehicleInfoTablePage() {
         background: "#f9fafb",
       }}
     >
-      <Container size="xl" py="xl">
-        <Group justify="space-between" mb="xl">
+      <Container size="xl" py={{ base: "md", sm: "xl" }} px={{ base: "xs", sm: "md" }}>
+        <Stack gap="md" mb={{ base: "md", sm: "xl" }}>
           <div>
-            <Title order={1} mb="xs" c="dark">
+            <Title order={1} mb="xs" c="dark" size={{ base: "h2", sm: "h1" }}>
               Vehicle Inventory
             </Title>
-            <Text c="dimmed" size="lg">
+            <Text c="dimmed" size={{ base: "sm", sm: "lg" }}>
               Manage and view all vehicles in the dealership inventory
             </Text>
           </div>
-        </Group>
+        </Stack>
 
         <Paper 
           shadow="xl" 
-          p="xl" 
+          p={{ base: "md", sm: "xl" }}
           radius="sm"
           mb="md"
           style={{ 
@@ -477,76 +480,84 @@ export default function VehicleInfoTablePage() {
             borderRadius: "6px"
           }}
         >
-          <Group justify="space-between" align="flex-end">
-            <Flex gap="md" align="flex-end">
-              <Select
-                label="Make"
-                placeholder="All Makes"
-                data={filterOptions.makes.map((make) => ({ value: make, label: make }))}
-                value={selectedMake}
-                onChange={(value) => {
-                  setSelectedMake(value);
-                  handleFilterChange();
-                }}
-                clearable
-                searchable
-                allowDeselect
-                style={{ minWidth: 150 }}
-                disabled={loadingFilters}
-                size="md"
-              />
-              <Select
-                label="Model"
-                placeholder="All Models"
-                data={filterOptions.models.map((model) => ({ value: model, label: model }))}
-                value={selectedModel}
-                onChange={(value) => {
-                  setSelectedModel(value);
-                  handleFilterChange();
-                }}
-                clearable
-                searchable
-                allowDeselect
-                style={{ minWidth: 150 }}
-                disabled={loadingFilters}
-                size="md"
-              />
-              <Select
-                label="Year"
-                placeholder="All Years"
-                data={filterOptions.years.map((y) => ({ value: y.toString(), label: y.toString() }))}
-                value={selectedYear}
-                onChange={(value) => {
-                  setSelectedYear(value);
-                  handleFilterChange();
-                }}
-                clearable
-                searchable
-                allowDeselect
-                style={{ minWidth: 120 }}
-                disabled={loadingFilters}
-                size="md"
-              />
-            </Flex>
-            <Button
-              size="md"
-              radius="md"
-              onClick={() => router.push("/create")}
-              style={{ 
-                fontWeight: 600, 
-                backgroundColor: "#C1121F", 
-                color: "#FFFFFF",
-                borderRadius: "8px"
-              }}
-            >
-              Add New Vehicle
-            </Button>
-          </Group>
+          <Stack gap={{ base: "md", sm: "lg" }}>
+            <Grid gutter={{ base: "xs", sm: "md" }}>
+              <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
+                <Select
+                  label="Make"
+                  placeholder="All Makes"
+                  data={filterOptions.makes.map((make) => ({ value: make, label: make }))}
+                  value={selectedMake}
+                  onChange={(value) => {
+                    setSelectedMake(value);
+                    handleFilterChange();
+                  }}
+                  clearable
+                  searchable
+                  allowDeselect
+                  disabled={loadingFilters}
+                  size={{ base: "sm", sm: "md" }}
+                />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
+                <Select
+                  label="Model"
+                  placeholder="All Models"
+                  data={filterOptions.models.map((model) => ({ value: model, label: model }))}
+                  value={selectedModel}
+                  onChange={(value) => {
+                    setSelectedModel(value);
+                    handleFilterChange();
+                  }}
+                  clearable
+                  searchable
+                  allowDeselect
+                  disabled={loadingFilters}
+                  size={{ base: "sm", sm: "md" }}
+                />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
+                <Select
+                  label="Year"
+                  placeholder="All Years"
+                  data={filterOptions.years.map((y) => ({ value: y.toString(), label: y.toString() }))}
+                  value={selectedYear}
+                  onChange={(value) => {
+                    setSelectedYear(value);
+                    handleFilterChange();
+                  }}
+                  clearable
+                  searchable
+                  allowDeselect
+                  disabled={loadingFilters}
+                  size={{ base: "sm", sm: "md" }}
+                />
+              </Grid.Col>
+              <Grid.Col span={{ base: 12, sm: 6, md: 3 }}>
+                <Flex align="flex-end" h="100%">
+                  <Button
+                    fullWidth
+                    size="md"
+                    radius="md"
+                    onClick={() => router.push("/create")}
+                    style={{ 
+                      fontWeight: 600, 
+                      backgroundColor: "#C1121F", 
+                      color: "#FFFFFF",
+                      borderRadius: "8px"
+                    }}
+                  >
+                    Add New Vehicle
+                  </Button>
+                </Flex>
+              </Grid.Col>
+            </Grid>
+          </Stack>
         </Paper>
 
         <Paper 
           shadow="xl" 
-          p="xl" 
+          p={{ base: "md", sm: "xl" }}
           radius="sm"
           style={{ 
             backgroundColor: "#FFFFFF",
@@ -563,85 +574,101 @@ export default function VehicleInfoTablePage() {
             {error}
           </Alert>
         ) : vehicles.length > 0 ? (
-          <Table 
-            style={{
-              borderCollapse: "separate",
-              borderSpacing: "0 8px",
-            }}
-          >
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th 
-                  c="dark" 
-                  fw={600}
-                  style={{ 
-                    paddingBottom: "16px",
-                    borderBottom: "1px solid #E5E7EB"
-                  }}
-                >
-                  #
-                </Table.Th>
-                <Table.Th 
-                  c="dark" 
-                  fw={600}
-                  style={{ 
-                    paddingBottom: "16px",
-                    borderBottom: "1px solid #E5E7EB"
-                  }}
-                >
-                  VIN
-                </Table.Th>
-                <Table.Th 
-                  c="dark" 
-                  fw={600}
-                  style={{ 
-                    paddingBottom: "16px",
-                    borderBottom: "1px solid #E5E7EB",
-                    width: "200px",
-                  }}
-                >
-                  Actions
-                </Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>{rows}</Table.Tbody>
-          </Table>
+          <ScrollArea type="scroll" offsetScrollbars>
+            <Table 
+              style={{
+                borderCollapse: "separate",
+                borderSpacing: "0 8px",
+                minWidth: "100%",
+              }}
+            >
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th 
+                    c="dark" 
+                    fw={600}
+                    p={{ base: "xs", sm: "md" }}
+                    style={{ 
+                      paddingBottom: "16px",
+                      borderBottom: "1px solid #E5E7EB",
+                    }}
+                    w={{ base: 50, sm: "auto" }}
+                  >
+                    #
+                  </Table.Th>
+                  <Table.Th 
+                    c="dark" 
+                    fw={600}
+                    p={{ base: "xs", sm: "md" }}
+                    style={{ 
+                      paddingBottom: "16px",
+                      borderBottom: "1px solid #E5E7EB"
+                    }}
+                  >
+                    VIN
+                  </Table.Th>
+                  <Table.Th 
+                    c="dark" 
+                    fw={600}
+                    p={{ base: "xs", sm: "md" }}
+                    style={{ 
+                      paddingBottom: "16px",
+                      borderBottom: "1px solid #E5E7EB",
+                    }}
+                    w={{ base: 150, sm: 200 }}
+                  >
+                    Actions
+                  </Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>{rows}</Table.Tbody>
+            </Table>
+          </ScrollArea>
         ) : (
-          <Text c="#6B7280" ta="center" py="xl">
+          <Text c="#6B7280" ta="center" py="xl" size={{ base: "sm", sm: "md" }}>
             No vehicles found. Add your first vehicle to get started.
           </Text>
         )}
         
         {!loading && !error && vehicles.length > 0 && (
-          <Flex justify="space-between" align="center" mt="xl" wrap="wrap" gap="md">
-            <Group gap="xs" align="center">
-              <Text size="sm" c="dimmed">
-                Show
-              </Text>
-              <Select
-                value={pageSize.toString()}
-                onChange={(value) => {
-                  setPageSize(parseInt(value || "25"));
-                  setPage(1);
-                }}
-                data={["10", "25", "50", "100"]}
-                style={{ width: 80 }}
+          <Stack gap="md" mt={{ base: "md", sm: "xl" }}>
+            <Flex 
+              justify={{ base: "center", sm: "space-between" }} 
+              align="center" 
+              wrap="wrap" 
+              gap={{ base: "sm", sm: "md" }}
+              direction={{ base: "column", sm: "row" }}
+            >
+              <Group gap="xs" align="center" wrap="wrap" justify={{ base: "center", sm: "flex-start" }}>
+                <Text size={{ base: "xs", sm: "sm" }} c="dimmed">
+                  Show
+                </Text>
+                <Select
+                  value={pageSize.toString()}
+                  onChange={(value) => {
+                    setPageSize(parseInt(value || "25"));
+                    setPage(1);
+                  }}
+                  data={["10", "25", "50", "100"]}
+                  style={{ width: 80 }}
+                  size={{ base: "xs", sm: "sm" }}
+                />
+                <Text size={{ base: "xs", sm: "sm" }} c="dimmed">
+                  per page
+                </Text>
+                <Text size={{ base: "xs", sm: "sm" }} c="dimmed" ml={{ base: 0, sm: "md" }}>
+                  ({totalCount} total)
+                </Text>
+              </Group>
+              <Pagination
+                value={page}
+                onChange={setPage}
+                total={totalPages}
+                size={{ base: "sm", sm: "md" }}
+                radius="md"
               />
-              <Text size="sm" c="dimmed">
-                per page
-              </Text>
-              <Text size="sm" c="dimmed" ml="md">
-                ({totalCount} total)
-              </Text>
-            </Group>
-            <Pagination
-              value={page}
-              onChange={setPage}
-              total={totalPages}
-              size="md"
-              radius="md"
-            />
-          </Flex>
+            </Flex>
+          </Stack>
         )}
         </Paper>
       </Container>
