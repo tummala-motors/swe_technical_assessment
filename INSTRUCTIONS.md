@@ -161,6 +161,19 @@ You should see output indicating the server is running:
 2. Navigate to **http://localhost:3000**
 3. You should see the Vehicle Info Table page
 
+## Video Demonstration
+
+A video demonstration of the application is available showing the key features and use cases:
+
+📹 **Video**: [Vehicle Inventory Demonstration](./assets/Vehicle%20Inventory.mp4)
+
+The video demonstrates:
+- Adding a new vehicle using the form
+- Vehicle addition reflecting in the vehicle info table
+- Navigating to a vehicle's detail page by clicking the preview link
+- Table features including filtering, pagination, and row expansion
+- User interface and overall application flow
+
 ## Key Features & Implementation Highlights
 
 The application includes the following features and implementation details:
@@ -252,4 +265,4 @@ swe_technical_assessment/
 
 ## Note
 
-**Implementation Tool**: This project was implemented using Cursor AI for code development assistance. However, **all design decisions, planning, architecture choices, feature specifications, and the overall project idea are entirely my own**. Cursor was used purely as a development tool for code implementation, similar to how one might use any IDE or development assistant.
+**Implementation Tool**: This project was implemented using Cursor AI for code development assistance. However, **all design decisions, planning, architecture choices, feature specifications, and the overall project idea are entirely my OWN**. Cursor was used purely as a development tool for code implementation, similar to how one might use any IDE or development assistant.
